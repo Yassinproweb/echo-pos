@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
+	"strings"
 
 	"github.com/Yassinproweb/echo-pos/db"
 )
@@ -322,4 +323,26 @@ func FetchCashiers() []Cashier {
 	}
 
 	return cashiers
+}
+
+// Initial returns a single-letter monogram for the business, used on the
+// receipt in place of an uploaded logo (this app has no logo-upload
+// feature).
+func (b Business) Initial() string {
+	name := strings.TrimSpace(b.BusinessName)
+	if name == "" {
+		return "P"
+	}
+	return strings.ToUpper(string([]rune(name)[0]))
+}
+
+// Business returns the registered business's details for display on the
+// receipt header, falling back to a sane placeholder if the business
+// record can't be read (e.g. a fresh, not-yet-registered install).
+func (o Order) Business() Business {
+	b, err := GetBusiness()
+	if err != nil || b == nil {
+		return Business{BusinessName: "Point Of Sale"}
+	}
+	return *b
 }

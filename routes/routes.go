@@ -4,13 +4,24 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
+	"strconv"
+	"time"
 
 	"github.com/Yassinproweb/echo-pos/auth"
 	"github.com/Yassinproweb/echo-pos/db"
 	"github.com/Yassinproweb/echo-pos/models"
 	"github.com/labstack/echo/v5"
 )
+
+// validPaymentMethods are the payment options offered on the checkout
+// payment popup. Anything else submitted falls back to "cash".
+var validPaymentMethods = map[string]bool{
+	"cash": true,
+	"card": true,
+	"mm":   true, // Airtel/MTN mobile money
+}
 
 func SelectOrderRoute(c *echo.Context) error {
 	orderID := c.Param("id")
@@ -188,6 +199,8 @@ type CreateOrderRequest struct {
 	OrderDest      string `form:"order_dest"`
 	OrderStatus    string `form:"order_status"`
 	Items          string `form:"items"` // JSON string
+	PaymentMethod  string `form:"payment_method"`
+	AmountTendered string `form:"amount_tendered"`
 }
 
 func CreateOrder(c *echo.Context) error {
@@ -223,6 +236,21 @@ func CreateOrder(c *echo.Context) error {
 		return c.String(http.StatusInternalServerError, err.Error())
 	}
 
+	// Payment: captured from the checkout payment popup. Default to cash
+	// for the exact order total if the client didn't send them, so this
+	// endpoint stays backward compatible with any other caller.
+	paymentMethod := req.PaymentMethod
+	if !validPaymentMethods[paymentMethod] {
+		paymentMethod = "cash"
+	}
+
+	amountTendered := order.Cost
+	if req.AmountTendered != "" {
+		if parsed, err := strconv.ParseFloat(req.AmountTendered, 64); err == nil && parsed >= 0 {
+			amountTendered = int(math.Round(parsed))
+		}
+	}
+
 	tx, err := db.DB.Begin()
 	if err != nil {
 		return c.String(http.StatusInternalServerError, "Database error")
@@ -242,9 +270,9 @@ func CreateOrder(c *echo.Context) error {
 	}
 
 	result, err := tx.Exec(`
-		INSERT INTO orders (type, status, cust_name, cust_number, destination, table_name, cashier_name)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`, order.Type, order.Status, order.CustName, order.CustNumber, order.Destination, tableName, cashierName)
+		INSERT INTO orders (type, status, cust_name, cust_number, destination, table_name, cashier_name, payment_method, amount_tendered)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`, order.Type, order.Status, order.CustName, order.CustNumber, order.Destination, tableName, cashierName, paymentMethod, amountTendered)
 
 	if err != nil {
 		fmt.Println("Order insert error:")
@@ -296,6 +324,14 @@ func CreateOrder(c *echo.Context) error {
 
 	order.Name = orderName
 	order.CashierName = sql.NullString{String: cashierName, Valid: cashierName != ""}
+	order.TableName = tableName
+	order.PaymentMethod = sql.NullString{String: paymentMethod, Valid: true}
+	order.AmountTendered = amountTendered
+	// The row's real date_time comes from the DB's DEFAULT CURRENT_TIMESTAMP
+	// on insert, but this in-memory struct is rendered immediately without
+	// re-querying — without this, FormattedDateTime() on the very first
+	// receipt would show the zero value (01-01-0001) instead of now.
+	order.DateTime = time.Now()
 
 	return c.Render(http.StatusCreated, "order_created", map[string]any{
 		"Toast":   map[string]any{"OrderName": orderName},

@@ -86,6 +86,34 @@ func migrateSchema() {
 		}
 	}
 
+	// orders.payment_method / orders.amount_tendered — how the order was
+	// paid (cash/card/mm) and how much the customer handed over, captured
+	// from the checkout payment popup.
+	if !columnExists("orders", "payment_method") {
+		if _, err := DB.Exec(`ALTER TABLE orders ADD COLUMN payment_method TEXT`); err != nil {
+			log.Println("migration error (orders.payment_method):", err)
+		}
+	}
+	if !columnExists("orders", "amount_tendered") {
+		if _, err := DB.Exec(`ALTER TABLE orders ADD COLUMN amount_tendered REAL DEFAULT 0`); err != nil {
+			log.Println("migration error (orders.amount_tendered):", err)
+		}
+	}
+
+	// auto_assign_table_to_dinein — dropped. It blindly grabbed whichever
+	// table SQLite happened to return first for *any* DineIn order,
+	// ignoring party size, and unconditionally overwrote orders.destination
+	// with that pick. That directly fought the capacity-aware table choice
+	// made in the UI (autoAssignTable() in main.html) and reserved
+	// server-side by ReserveTableForOrder in routes.CreateOrder — whichever
+	// one ran first inside the transaction won, and the DineIn order was
+	// rolled back with a 409 whenever they picked different tables (which,
+	// with more than one table free, was most of the time). Table
+	// assignment is handled entirely in Go now.
+	if _, err := DB.Exec(`DROP TRIGGER IF EXISTS auto_assign_table_to_dinein`); err != nil {
+		log.Println("migration error (drop auto_assign_table_to_dinein):", err)
+	}
+
 	// tables — add the 'Reserved' state + reserved_for column for the
 	// reservations feature. SQLite can't ALTER a CHECK constraint, so the
 	// table has to be rebuilt if it predates this feature.
@@ -208,6 +236,11 @@ func createTables() {
 		table_name TEXT REFERENCES tables(name) ON DELETE SET NULL,
 
 		cashier_name TEXT,
+
+		-- payment_method: one of 'cash' | 'card' | 'mm' (Airtel/MTN mobile
+		-- money), set by the checkout payment popup.
+		payment_method TEXT,
+		amount_tendered REAL DEFAULT 0,
 
 		date_time DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
@@ -501,37 +534,6 @@ func createTables() {
 			ABORT,
 			'No tables available'
 		);
-	END;
-
-	-- =========================
-	-- AUTO ASSIGN TABLE
-	-- =========================
-
-	CREATE TRIGGER IF NOT EXISTS auto_assign_table_to_dinein
-	AFTER INSERT ON orders
-	FOR EACH ROW
-	WHEN NEW.type = 'DineIn'
-	BEGIN
-
-		UPDATE orders
-		SET destination = (
-			SELECT name
-			FROM tables
-			WHERE state = 'Available'
-			LIMIT 1
-		)
-		WHERE id = NEW.id;
-
-		UPDATE tables
-		SET
-			current_order_name = NEW.name,
-			state = 'Occupied'
-		WHERE name = (
-			SELECT destination
-			FROM orders
-			WHERE id = NEW.id
-		);
-
 	END;
 
 	-- =========================

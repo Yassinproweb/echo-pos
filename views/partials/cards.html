@@ -317,15 +317,97 @@
 
 {{ define "receipt_card" }}
 <div id="print-slip"
-  class="relative w-[80mm] h-[80mm] flex flex-col items-center justify-center gap-3 text-pos_bla overflow-hidden">
-  <div class="w-full flex items-center justify-center text-7xl font-black">
-    <span>{{ .Name }}</span>
+  class="relative w-[80mm] flex flex-col items-stretch justify-start gap-2 text-pos_bla overflow-visible">
+
+  <!-- Header: business + receipt no. -->
+  <div class="w-full flex items-start justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <div
+        class="size-9 shrink-0 flex items-center justify-center rounded-full bg-pos_bla text-pos_whi text-sm font-black">
+        {{ .Business.Initial }}
+      </div>
+      <div class="flex flex-col items-start min-w-0">
+        <span class="text-sm font-black leading-tight truncate w-full">{{ .Business.BusinessName }}</span>
+        <span class="text-[10px] text-pos_bla/60 leading-tight truncate w-full">{{ .Business.Location }}</span>
+      </div>
+    </div>
+    <div class="flex flex-col items-end shrink-0">
+      <span class="text-[10px] text-pos_bla/60 uppercase tracking-wide">Receipt No.</span>
+      <span class="text-sm font-black">{{ .Name }}</span>
+    </div>
   </div>
-  <div class="w-full flex items-center justify-center text-xl font-bold italic">
-    <span>{{ .CustName }}</span>
+
+  <div class="w-full border-t border-dashed border-pos_bla/25"></div>
+
+  <!-- What / who -->
+  <div class="w-full flex items-center justify-between gap-2 text-[10px] text-pos_bla/70">
+    <span>{{ .Type }}{{ if .TableName.Valid }} &middot; Table {{ .TableName.String }}{{ end }}</span>
+    <span>{{ .FormattedDateTime }}</span>
   </div>
-  <div class="w-full flex items-center justify-center text-2xl font-bold">
-    <span>{{ .CustNumber }}</span>
+  <div class="w-full flex items-center justify-between gap-2 text-[10px] text-pos_bla/70">
+    <span class="truncate">{{ .CustName }}{{ if .CustNumber }} &middot; {{ .CustNumber }}{{ end }}</span>
+    <span class="uppercase shrink-0">by {{ .CashierDisplay }}</span>
+  </div>
+
+  <div class="w-full border-t border-dashed border-pos_bla/25"></div>
+
+  <!-- Purchased items — as many rows as the order has, the slip simply
+       grows taller (see the print @page rule: size: 80mm auto). -->
+  <div class="w-full flex flex-col items-stretch gap-1.5">
+    <div
+      class="w-full flex items-center justify-between gap-2 text-[10px] font-bold uppercase text-pos_bla/55 border-b border-pos_bla/15 pb-1">
+      <span>Purchased Items</span>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="w-5 text-center">Qty</span>
+        <span class="w-14 text-end">Amount</span>
+      </div>
+    </div>
+
+    {{ range .OrderCart }}
+    <div class="w-full flex items-start justify-between gap-2 text-xs">
+      <div class="flex-1 flex flex-col items-start min-w-0">
+        <span class="font-bold truncate w-full">{{ .PdtName }}</span>
+        <span class="text-[10px] text-pos_bla/55">Ugx {{ .UnitPrice }}</span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="w-5 text-center">{{ .Quantity }}</span>
+        <span class="w-14 text-end font-bold">Ugx {{ .LineTotal }}</span>
+      </div>
+    </div>
+    {{ end }}
+  </div>
+
+  <div class="w-full border-t border-dashed border-pos_bla/25"></div>
+
+  <!-- Total — no service charge or tax added on top of item prices. -->
+  <div class="w-full flex items-center justify-between text-lg font-black">
+    <span>Total</span>
+    <span>Ugx {{ .Cost }}</span>
+  </div>
+
+  {{ if .PaymentMethod.Valid }}
+  <div class="w-full flex flex-col items-start gap-1">
+    <span class="text-[10px] font-bold uppercase text-pos_bla/55">Payment Method</span>
+    <div class="w-full flex items-center gap-2 rounded-lg bg-pos_bla/5 px-2.5 py-2">
+      <i
+        class="hgi hgi-stroke {{ if eq .PaymentMethod.String "card" }}hgi-credit-card{{ else if eq .PaymentMethod.String "mm" }}hgi-simcard-02{{ else }}hgi-money-03{{ end }} text-base shrink-0"></i>
+      <div class="flex-1 flex flex-col items-start min-w-0">
+        <span class="text-xs font-bold">{{ .PaymentMethodLabel }}</span>
+        <span class="text-[10px] text-pos_bla/55">Ugx {{ .AmountTendered }} tendered</span>
+      </div>
+    </div>
+    {{ if .IsMobileMoneyPayment }}
+    <span class="text-[10px] text-pos_bla/60">Sent to Airtel/MTN Mobile Money 0748 592 974</span>
+    {{ end }}
+    {{ if gt .ChangeDue 0 }}
+    <span class="text-[10px] text-pos_bla/60">Change due: Ugx {{ .ChangeDue }}</span>
+    {{ end }}
+  </div>
+  {{ end }}
+
+  <div class="w-full border-t border-dashed border-pos_bla/25"></div>
+  <div class="w-full text-center text-[10px] uppercase tracking-wide text-pos_bla/55 pb-1">
+    Thank you for your order
   </div>
 </div>
 {{ end }}

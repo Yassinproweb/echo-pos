@@ -36,7 +36,7 @@
   <div class="w-full grid grid-cols-2 gap-2.5">
     <div class="w-full flex flex-col items-start justify-start gap-1">
       <label for="customer_name" class="text-sm text-pos_bla/65 font-bold">Customer Name</label>
-      <input type="text" id="customer_name" name="customer_name"
+      <input type="text" id="customer_name" name="customer_name" x-model="customerName"
         class="w-full border border-pos_pdg rounded-lg px-3 py-2 text-sm placeholder:opacity-45" required>
     </div>
 
@@ -137,32 +137,18 @@
     </div>
   </div>
 
-  <!-- Payment method: visual preference only — not wired to any backend
-       payment processing, this app doesn't process payments. -->
-  <div class="w-full grid grid-cols-3 gap-1.5">
-    <button type="button" @click="paymentMethod = 'card'"
-      :class="paymentMethod === 'card' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
-      class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-sm font-bold transition-all">
-      <i class="hgi hgi-stroke hgi-credit-card text-xl"></i> Card
-    </button>
-    <button type="button" @click="paymentMethod = 'cash'"
-      :class="paymentMethod === 'cash' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
-      class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-sm font-bold transition-all">
-      <i class="hgi hgi-stroke hgi-money-03 text-xl"></i> Cash
-    </button>
-    <button type="button" @click="paymentMethod = 'mm'"
-      :class="paymentMethod === 'mm' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
-      class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-sm font-bold transition-all">
-      <i class="hgi hgi-stroke hgi-simcard-02 text-xl"></i> Mobile Money
-    </button>
-  </div>
+  <!-- Payment method is chosen in the payment popup below (opened by the
+       Checkout button), not here. -->
+  <input type="hidden" name="payment_method" x-model="paymentMethod">
+  <input type="hidden" name="amount_tendered" :value="amount">
 
-  <button type="submit" :disabled="items.length === 0 || (orderType === 'DineIn' && !assignedTable)"
-    hx-indicator="#loading"
+  <button type="button" @click="openPayment()"
+    :disabled="items.length === 0 || (orderType === 'DineIn' && !assignedTable)"
     class="w-full px-5 py-3 text-base text-pos_whi text-center font-bold rounded-xl bg-pos_col disabled:opacity-50 disabled:cursor-not-allowed">
-    <span class="htmx-inverted-indicator">Checkout</span>
-    <span class="htmx-indicator" id="loading">...</span>
+    Checkout
   </button>
+
+  {{ template "payment_modal" . }}
 </form>
 
 <script>
@@ -181,6 +167,128 @@
 </script>
 {{ end }}
 
+{{ define "payment_modal" }}
+<div x-show="showPayment" style="position:fixed;width:100vw;aspect-ratio:16/10;top:0;left:0;z-index:50;"
+  class="flex items-center justify-center bg-pos_bla/50 p-4" @keydown.escape.window="closePayment()">
+  <div @click.outside="closePayment()"
+    class="relative w-[820px] max-w-[95%] max-h-[92%] flex flex-col items-stretch justify-start gap-4 rounded-2xl bg-pos_whi p-5 overflow-y-auto text-pos_bla shadow-lg">
+
+    <div class="w-full flex items-center justify-between">
+      <h2 class="text-xl font-bold">Payment</h2>
+      <button type="button" @click="closePayment()"
+        class="text-pos_whi rounded-full size-9 flex items-center justify-center bg-pos_bla text-lg leading-none">×</button>
+    </div>
+
+    <div class="w-full grid grid-cols-2 gap-5 items-start">
+      <!-- LEFT: who + what -->
+      <div class="w-full flex flex-col items-start gap-3">
+        <div class="w-full flex flex-col items-start gap-1.5">
+          <span class="text-sm text-pos_bla/65 font-bold">Customer Info</span>
+          <div class="w-full flex items-center gap-2.5 border border-pos_pdg/25 rounded-xl p-2.5">
+            <div
+              class="size-10 shrink-0 flex items-center justify-center rounded-full bg-pos_col text-pos_whi text-sm font-bold"
+              x-text="initials()"></div>
+            <div class="flex-1 flex flex-col items-start min-w-0">
+              <span class="text-sm font-bold truncate w-full" x-text="customerName || 'Walk-in Customer'"></span>
+              <span class="text-xs text-pos_bla/55" x-text="orderTypeLabel()"></span>
+            </div>
+            <span class="text-xs text-pos_bla/55 shrink-0" x-text="openedAt"></span>
+          </div>
+        </div>
+
+        <div class="w-full flex flex-col items-start gap-2 border-2 border-dashed border-pos_pdg/35 rounded-xl p-3">
+          <span class="text-sm font-bold">Transaction Details</span>
+
+          <div class="w-full max-h-[150px] flex flex-col gap-1.5 overflow-y-auto">
+            <template x-for="item in items" :key="item.name">
+              <div class="w-full flex items-center justify-between gap-2 text-sm">
+                <span class="text-pos_bla/75 truncate" x-text="item.quantity + '× ' + item.name"></span>
+                <span class="font-semibold shrink-0"
+                  x-text="'Ugx ' + (item.unitPrice * item.quantity).toLocaleString()"></span>
+              </div>
+            </template>
+            <div x-show="items.length === 0" class="w-full text-center text-pos_bla/45 text-sm italic py-2">No items
+            </div>
+          </div>
+
+          <div class="w-full border-t border-dashed border-pos_pdg/35 pt-2 flex flex-col gap-1">
+            <div class="w-full flex items-center justify-between text-base font-bold">
+              <span>Total</span>
+              <span x-text="'Ugx ' + grandTotal().toLocaleString()"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: method + amount + keypad -->
+      <div class="w-full flex flex-col items-start gap-2.5">
+        <div class="w-full flex flex-col items-start gap-1.5">
+          <span class="text-sm text-pos_bla/65 font-bold">Select a payment method</span>
+          <div class="w-full grid grid-cols-3 gap-1.5">
+            <button type="button" @click="paymentMethod = 'card'"
+              :class="paymentMethod === 'card' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
+              class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-xs font-bold transition-all">
+              <i class="hgi hgi-stroke hgi-credit-card text-lg"></i> Card
+            </button>
+            <button type="button" @click="paymentMethod = 'cash'"
+              :class="paymentMethod === 'cash' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
+              class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-xs font-bold transition-all">
+              <i class="hgi hgi-stroke hgi-money-03 text-lg"></i> Cash
+            </button>
+            <button type="button" @click="paymentMethod = 'mm'"
+              :class="paymentMethod === 'mm' ? 'border-pos_col bg-pos_col text-pos_whi' : 'border-pos_pdg text-pos_pdg'"
+              class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-lg border text-xs font-bold transition-all">
+              <i class="hgi hgi-stroke hgi-simcard-02 text-lg"></i> Mobile
+            </button>
+          </div>
+          <p x-show="paymentMethod === 'mm'" class="w-full text-xs text-pos_bla/55">
+            Sent via Airtel/MTN Mobile Money to <span class="font-bold text-pos_bla">0748 592 974</span>
+          </p>
+        </div>
+
+        <div class="w-full flex flex-col items-center gap-0.5 py-1.5 border-y border-dashed border-pos_pdg/35">
+          <span class="text-xs text-pos_bla/55">Amount</span>
+          <div class="w-full flex items-center justify-center gap-1 text-3xl font-black">
+            <span class="text-pos_bla/55 text-xl">Ugx</span><span x-text="amount.toLocaleString()"></span>
+          </div>
+          <button type="button" @click="useExactTotal()"
+            class="text-xs text-pos_col font-bold hover:underline">Use exact total</button>
+        </div>
+
+        <div class="w-full grid grid-cols-4 gap-1.5">
+          <template x-for="chip in quickAmounts" :key="chip">
+            <button type="button" @click="addQuickAmount(chip)"
+              class="py-1.5 rounded-lg text-xs font-bold text-pos_col border border-pos_col/45 hover:bg-pos_col/10">
+              +<span x-text="chip >= 1000 ? (chip / 1000) + 'k' : chip"></span>
+            </button>
+          </template>
+        </div>
+
+        <div class="w-full grid grid-cols-3 gap-1.5">
+          <template x-for="n in [1,2,3,4,5,6,7,8,9]" :key="n">
+            <button type="button" @click="pressDigit(n)"
+              class="py-2.5 rounded-lg text-lg font-bold bg-pos_bla/5 hover:bg-pos_bla/10" x-text="n"></button>
+          </template>
+          <button type="button" @click="pressDigit(0); pressDigit(0)"
+            class="py-2.5 rounded-lg text-lg font-bold bg-pos_bla/5 hover:bg-pos_bla/10">00</button>
+          <button type="button" @click="pressDigit(0)"
+            class="py-2.5 rounded-lg text-lg font-bold bg-pos_bla/5 hover:bg-pos_bla/10">0</button>
+          <button type="button" @click="backspaceAmount()"
+            class="py-2.5 rounded-lg text-lg font-bold bg-pos_bla/5 hover:bg-pos_bla/10">⌫</button>
+        </div>
+
+        <button type="submit" hx-indicator="#pay-loading"
+          :disabled="items.length === 0 || (orderType === 'DineIn' && !assignedTable)"
+          class="w-full px-5 py-3 text-base text-pos_whi text-center font-bold rounded-xl bg-pos_col disabled:opacity-50 disabled:cursor-not-allowed">
+          <span class="htmx-inverted-indicator">Submit Order</span>
+          <span class="htmx-indicator" id="pay-loading">Submitting…</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{{ end }}
+
 {{ define "toast" }}
 <div id="toast-container" hx-swap-oob="beforeend">
   <div
@@ -197,7 +305,7 @@
 {{ define "receipt" }}
 <div class="relative w-full h-full flex flex-col items-stretch justify-start gap-2.5 bg-pos_whi">
   <div id="receipt_card"
-    class="w-full max-h-[85%] flex flex-col items-start justify-start gap-1.5 p-3 border-2 border-pos_pdg/15 mono">
+    class="w-full max-h-[85%] flex flex-col items-start justify-start gap-1.5 p-3 border-2 border-pos_pdg/15 mono overflow-y-auto">
     {{ template "receipt_card" .}}
   </div>
 

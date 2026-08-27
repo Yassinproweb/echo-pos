@@ -48,43 +48,6 @@ select {
   outline: none;
 }
 
-@media print {
-
-  html,
-  body {
-    width: 80mm;
-    margin: 0;
-    padding: 0;
-    background: white;
-  }
-
-  body * {
-    visibility: hidden;
-  }
-
-  #receipt_card,
-  #receipt_card * {
-    visibility: visible;
-  }
-
-  #receipt_card {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 80mm;
-    padding: 4mm;
-    margin: 0;
-    overflow: visible !important;
-    display: block !important;
-    background: white;
-  }
-
-  @page {
-    size: 80mm auto;
-    margin: 0;
-  }
-}
-
 
 /* CSS for the newly added pages */
 .ext-tab.tactive {
@@ -270,11 +233,20 @@ select {
   color: var(--pos-col);
 }
 
-/* ===== 80mm x 80mm receipt print slip ===== */
+/* ===== 80mm-wide receipt print slip — height is NOT fixed, it grows
+   with however many items are on the order (see @page size: auto). ===== */
 @media print {
   @page {
-    size: 80mm 80mm;
+    size: 80mm auto;
     margin: 0;
+  }
+
+  html,
+  body {
+    width: 80mm;
+    margin: 0;
+    padding: 0;
+    background: white;
   }
 
   body * {
@@ -287,11 +259,11 @@ select {
   }
 
   #print-slip {
-    position: fixed;
+    position: absolute;
     top: 0;
     left: 0;
     width: 80mm;
-    height: 80mm;
+    height: auto;
     margin: 0;
     padding: 4mm;
     box-sizing: border-box;

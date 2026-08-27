@@ -136,8 +136,17 @@
         quantities: {},
         orderType: 'DineIn',
         numPeople: 1,
-        paymentMethod: 'cash', // display-only; this app doesn't process payments
+        customerName: '',
+        paymentMethod: 'cash',
         assignedTable: '', // auto-picked DineIn table name, mirrored into #order_dest
+
+        // Payment popup state (see the "payment_modal" template in
+        // order.html, opened from the Checkout button).
+        showPayment: false,
+        amount: 0,
+        amountTouched: false, // has the cashier typed/tapped since opening?
+        openedAt: '',
+        quickAmounts: [5000, 10000, 20000, 50000], // common UGX note values
 
         // Auto-assign the smallest Available table that seats numPeople.
         // Re-run whenever orderType or numPeople changes (see x-effect in
@@ -207,10 +216,83 @@
           return this.subtotal() + this.tax()
         },
 
+        // Customer's initials, shown as a little avatar in the payment
+        // popup — falls back to '?' before a name is typed.
+        initials() {
+          const name = (this.customerName || '').trim()
+          if (!name) return '?'
+          const parts = name.split(/\s+/)
+          const first = parts[0]?.[0] || ''
+          const second = parts.length > 1 ? (parts[1][0] || '') : ''
+          return (first + second).toUpperCase()
+        },
+
+        orderTypeLabel() {
+          if (this.orderType === 'DineIn') {
+            return 'Dine In' + (this.assignedTable ? ' · ' + this.assignedTable : '')
+          }
+          if (this.orderType === 'Takeaway') return 'Takeaway'
+          return 'Delivery'
+        },
+
+        // Opens the payment popup, pre-filling the amount with the exact
+        // order total (the cashier can still edit it via the keypad).
+        openPayment() {
+          if (this.items.length === 0) return
+          if (this.orderType === 'DineIn' && !this.assignedTable) return
+
+          this.amount = this.grandTotal()
+          this.amountTouched = false
+          this.openedAt = new Date().toLocaleString([], {
+            weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+          })
+          this.showPayment = true
+        },
+
+        closePayment() {
+          this.showPayment = false
+        },
+
+        // Numeric keypad: the FIRST digit/chip pressed after opening
+        // replaces the pre-filled total instead of appending to it, so the
+        // cashier doesn't have to backspace it away first.
+        pressDigit(d) {
+          if (!this.amountTouched) {
+            this.amount = 0
+            this.amountTouched = true
+          }
+          const next = this.amount * 10 + d
+          this.amount = next > 999999999 ? this.amount : next
+        },
+
+        backspaceAmount() {
+          this.amount = Math.floor(this.amount / 10)
+          this.amountTouched = true
+        },
+
+        // Quick UGX note buttons — tap a few to "stack" notes together,
+        // same idea as handing over physical cash.
+        addQuickAmount(v) {
+          if (!this.amountTouched) {
+            this.amount = 0
+            this.amountTouched = true
+          }
+          this.amount += v
+        },
+
+        useExactTotal() {
+          this.amount = this.grandTotal()
+          this.amountTouched = false
+        },
+
         resetOrder() {
           this.items = []
           this.quantities = {}
           this.numPeople = 1
+          this.customerName = ''
+          this.showPayment = false
+          this.amount = 0
+          this.amountTouched = false
           this.autoAssignTable()
         }
       }

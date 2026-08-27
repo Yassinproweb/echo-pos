@@ -40,6 +40,11 @@ type OrderItem struct {
 	UnitPrice int    `json:"unitPrice"`
 }
 
+// LineTotal is this item's quantity × unit price — used on the receipt.
+func (i OrderItem) LineTotal() int {
+	return i.UnitPrice * i.Quantity
+}
+
 type Order struct {
 	Name        string
 	Type        Type
@@ -54,10 +59,55 @@ type Order struct {
 	DateTime    time.Time
 	OrderCart   []OrderItem
 
+	// PaymentMethod is one of "cash", "card" or "mm" (Airtel/MTN mobile
+	// money), captured from the payment popup at checkout. NULL for any
+	// order created before this field existed.
+	PaymentMethod sql.NullString
+	// AmountTendered is how much the customer handed over, captured from
+	// the payment popup (defaults to the exact order total — see
+	// routes.CreateOrder).
+	AmountTendered int
+
 	// IsAdmin is not stored in the DB — it's set by the handler right
 	// before rendering, purely so templates can decide whether to show the
 	// "Delete" action on canceled orders (admin-only).
 	IsAdmin bool
+}
+
+// PaymentMethodLabel returns a human-readable label for the order's payment
+// method, falling back to "Cash" for legacy orders recorded before payment
+// tracking existed (payment_method is NULL) since cash was always the
+// implicit default before this feature existed.
+func (o Order) PaymentMethodLabel() string {
+	if !o.PaymentMethod.Valid {
+		return "Cash"
+	}
+	switch o.PaymentMethod.String {
+	case "card":
+		return "Card"
+	case "mm":
+		return "Mobile Money (Airtel/MTN)"
+	case "cash":
+		return "Cash"
+	default:
+		return o.PaymentMethod.String
+	}
+}
+
+// IsMobileMoneyPayment reports whether this order was paid via Airtel/MTN
+// mobile money — used by the receipt to show the settlement number the
+// payment was sent to.
+func (o Order) IsMobileMoneyPayment() bool {
+	return o.PaymentMethod.Valid && o.PaymentMethod.String == "mm"
+}
+
+// ChangeDue returns how much change is owed back to the customer (amount
+// tendered minus the order total), or 0 if nothing is owed.
+func (o Order) ChangeDue() int {
+	if o.AmountTendered <= o.Cost {
+		return 0
+	}
+	return o.AmountTendered - o.Cost
 }
 
 // CashierDisplay returns the cashier/admin name for display on receipts and
@@ -455,6 +505,8 @@ func FetchOrders() []Order {
 			destination,
 			table_name,
 			cashier_name,
+			payment_method,
+			amount_tendered,
 			date_time
 		FROM orders
 		ORDER BY id ASC
@@ -482,6 +534,8 @@ func FetchOrders() []Order {
 			&o.Destination,
 			&o.TableName,
 			&o.CashierName,
+			&o.PaymentMethod,
+			&o.AmountTendered,
 			&o.DateTime,
 		)
 
