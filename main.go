@@ -90,10 +90,22 @@ func main() {
 			orders[i].CalculateOrderTotal()
 		}
 
+		// Order Queue widget on the dashboard shows the 4 most recently
+		// placed orders, newest first. FetchOrders returns oldest-first (by
+		// id ASC), so take the tail and reverse it — a plain copy first so
+		// this never mutates the underlying `orders` slice.
+		recentOrders := append([]models.Order{}, orders...)
+		if len(recentOrders) > 4 {
+			recentOrders = recentOrders[len(recentOrders)-4:]
+		}
+		for i, j := 0, len(recentOrders)-1; i < j; i, j = i+1, j-1 {
+			recentOrders[i], recentOrders[j] = recentOrders[j], recentOrders[i]
+		}
+
 		business, _ := models.GetBusiness()
 
 		return c.Render(http.StatusOK, "main.html", map[string]any{
-			"orders":          orders,
+			"orders":          recentOrders,
 			"products":        products,
 			"productImages":   productImages,
 			"tables":          tables,

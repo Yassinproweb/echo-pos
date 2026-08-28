@@ -22,7 +22,7 @@
     <button type="button" @click="orderType = 'Delivery'"
       :class="orderType === 'Delivery' ? 'bg-pos_col text-pos_whi' : 'text-pos_bla/60'"
       class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-bold transition-all">
-      <i class="hgi hgi-stroke hgi-delivery-truck-01 text-base"></i> Delivery
+      <i class="hgi hgi-stroke hgi-scooter-02 text-base"></i> Delivery
     </button>
   </div>
   <!-- hidden select keeps the same name/binding CreateOrder expects -->
@@ -56,14 +56,12 @@
          the table name in the same form field it always expected. -->
     <div class="w-full flex flex-col items-start justify-start gap-1" x-show="orderType === 'DineIn'">
       <label class="text-sm text-pos_bla/65 font-bold">Assigned Table</label>
-      <div
-        class="w-full flex items-center gap-2 border border-pos_pdg rounded-lg px-3 py-2 text-sm"
+      <div class="w-full flex items-center gap-2 border border-pos_pdg rounded-lg px-3 py-2 text-sm"
         :class="assignedTable ? 'text-pos_bla' : 'text-pos_col'">
         <i class="hgi hgi-stroke hgi-dining-table text-base shrink-0"></i>
         <span x-text="assignedTable || 'No table available for this party size'"></span>
       </div>
-      <input type="hidden" id="order_dest" name="order_dest" x-model="assignedTable"
-        :disabled="orderType !== 'DineIn'">
+      <input type="hidden" id="order_dest" name="order_dest" x-model="assignedTable" :disabled="orderType !== 'DineIn'">
     </div>
   </div>
 
@@ -156,7 +154,7 @@
   // from the server, so re-sync the global used by autoAssignTable() and
   // re-pick a table immediately — otherwise a table taken by the order
   // just placed could still look auto-assignable for the next one.
-  window.TABLES = {{ .tables }};
+  window.TABLES = {{ .tables}};
   document.querySelectorAll('[x-data]').forEach((el) => {
     if (!window.Alpine) return;
     const data = window.Alpine.$data(el);
@@ -251,8 +249,8 @@
           <div class="w-full flex items-center justify-center gap-1 text-3xl font-black">
             <span class="text-pos_bla/55 text-xl">Ugx</span><span x-text="amount.toLocaleString()"></span>
           </div>
-          <button type="button" @click="useExactTotal()"
-            class="text-xs text-pos_col font-bold hover:underline">Use exact total</button>
+          <button type="button" @click="useExactTotal()" class="text-xs text-pos_col font-bold hover:underline">Use
+            exact total</button>
         </div>
 
         <div class="w-full grid grid-cols-4 gap-1.5">

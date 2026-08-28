@@ -38,10 +38,8 @@
               <a href="/pos/orders" class="text-sm text-pos_col font-bold hover:underline">See All</a>
             </div>
             <div class="w-full flex items-center justify-start gap-3 overflow-x-auto pb-1">
-              {{ range $i, $order := .orders }}
-              {{ if lt $i 4 }}
-              {{ template "order_view" $order }}
-              {{ end }}
+              {{ range .orders }}
+              {{ template "order_view" . }}
               {{ end }}
               {{ if not .orders }}
               <p class="text-sm text-pos_pdg italic py-4">No orders yet today.</p>

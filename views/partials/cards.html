@@ -65,7 +65,7 @@
       {{else}}
       {{if .Destination}}
       <div class="flex items-center gap-1.5 text-pos_pdg text-xs">
-        <i class="hgi hgi-stroke hgi-delivery-truck-01 text-2xl leading-none"></i>
+        <i class="hgi hgi-stroke hgi-scooter-02 text-2xl leading-none"></i>
         <span>{{ .Destination }}</span>
       </div>
       {{end}}
@@ -160,7 +160,7 @@
         {{else}}
         {{if .Destination}}
         <div class="flex items-center gap-1.5 text-pos_pdg text-sm">
-          <i class="hgi hgi-stroke hgi-delivery-truck-01 text-base leading-none"></i>
+          <i class="hgi hgi-stroke hgi-scooter-02 text-base leading-none"></i>
           <span>{{ .Destination }}</span>
         </div>
         {{end}}
@@ -389,8 +389,8 @@
   <div class="w-full flex flex-col items-start gap-1">
     <span class="text-[10px] font-bold uppercase text-pos_bla/55">Payment Method</span>
     <div class="w-full flex items-center gap-2 rounded-lg bg-pos_bla/5 px-2.5 py-2">
-      <i
-        class="hgi hgi-stroke {{ if eq .PaymentMethod.String "card" }}hgi-credit-card{{ else if eq .PaymentMethod.String "mm" }}hgi-simcard-02{{ else }}hgi-money-03{{ end }} text-base shrink-0"></i>
+      <i class="hgi hgi-stroke {{ if eq .PaymentMethod.String " card" }}hgi-credit-card{{ else if eq
+        .PaymentMethod.String "mm" }}hgi-simcard-02{{ else }}hgi-money-03{{ end }} text-base shrink-0"></i>
       <div class="flex-1 flex flex-col items-start min-w-0">
         <span class="text-xs font-bold">{{ .PaymentMethodLabel }}</span>
         <span class="text-[10px] text-pos_bla/55">Ugx {{ .AmountTendered }} tendered</span>

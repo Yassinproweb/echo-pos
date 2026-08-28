@@ -1,55 +1,55 @@
 {{ define "navbar" }}
 <header
-  class="sticky top-0 left-0 w-[7%] h-full flex flex-col items-start justify-start px-1 py-6 border-r border-pos_pdg/15 bg-pos_whi">
+  class="sticky top-0 left-0 w-[7%] h-full flex flex-col items-start justify-start px-1 py-6 border-r border-pos_pdg/15 bg-pos_col">
   <div class="w-full h-full flex flex-col items-center gap-9">
 
     <!-- Logo mark -->
-    <a href="/pos" class="flex items-center justify-center size-16 rounded-2xl bg-pos_col shrink-0">
-      <i class="hgi hgi-stroke hgi-store-01 text-[42px] text-pos_whi"></i>
-    </a>
+    <div class="flex items-center justify-center size-16 rounded-2xl bg-pos_whi shrink-0">
+      <i class="hgi hgi-stroke hgi-store-01 text-[42px] text-pos_col"></i>
+    </div>
 
     <nav id="sidebar-nav" class="w-full h-full flex flex-col items-center justify-between gap-9">
       <div class="w-full flex flex-col items-center justify-start gap-2">
 
         <a href="/pos" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 px-2 py-2.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 px-2 py-2.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-home-03 text-2xl"></i>
           <span>Home</span>
         </a>
 
         <a href="/pos/orders" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-menu-restaurant text-2xl"></i>
           <span>Order</span>
         </a>
 
         <a href="/pos/products" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-noodles text-2xl"></i>
           <span>Menu</span>
         </a>
 
         <a href="/pos/tables" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-dining-table text-2xl"></i>
           <span>Tables</span>
         </a>
 
         <a href="/pos/analytics" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-analytics-02 text-2xl"></i>
           <span>Analytics</span>
         </a>
 
         <a href="/pos/reservations" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-calendar-03 text-2xl"></i>
           <span>Reserve</span>
         </a>
 
         {{ if .IsAdmin }}
         <a href="/pos/admin" data-nav-link
-          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 transition-all">
+          class="nav-link w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 transition-all">
           <i class="hgi hgi-stroke hgi-store-management-02 text-2xl"></i>
           <span>Manage</span>
         </a>
@@ -57,7 +57,7 @@
       </div>
 
       <a href="/pos/logout"
-        class="w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_col hover:bg-pos_col/10 hover:text-pos_col transition-all">
+        class="w-full flex flex-col items-center justify-center gap-0.5 p-1.5 rounded-2xl text-base font-normal text-pos_whi hover:bg-pos_whi/10 hover:text-pos_whi transition-all">
         <i class="hgi hgi-stroke hgi-logout-square-01 text-2xl"></i>
         <span>Logout</span>
       </a>
