@@ -39,7 +39,13 @@ func main() {
 
 	e.Static("/", "static")
 
-	tmpl := template.Must(template.ParseFS(
+	funcMap := template.FuncMap{
+		// Lets any partial (e.g. the sidebar header logo) get the business
+		// without every single route having to pass it through.
+		"business": models.BusinessOrDefault,
+	}
+
+	tmpl := template.Must(template.New("").Funcs(funcMap).ParseFS(
 		templateFS,
 		"views/*.html",          // index.html and main.html
 		"views/partials/*.html", // POS UI partials

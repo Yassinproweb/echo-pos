@@ -27,7 +27,8 @@
       <div class="text-base text-pos_cld font-medium border-2 border-pos_cld/45 bg-pos_cld/5">{{ .Error }}</div>
       {{ end }}
 
-      <form class="w-full flex flex-col items-start justify-start gap-5" method="POST" action="/register">
+      <form class="w-full flex flex-col items-start justify-start gap-5" method="POST" action="/register"
+        enctype="multipart/form-data">
         <h3 class="text-xl text-pos_bla font-bold">Business Details</h3>
 
         <div class="w-full grid grid-cols-2 gap-5">
@@ -50,6 +51,13 @@
           <input type="text" id="location" name="location"
             class="w-full text-base text-pos_bla font-medium px-3 py-2.5 rounded-lg border-2 border-pos_bla/45"
             placeholder="e.g. Nakasozi, Buddo" required>
+        </div>
+
+        <div class="w-full flex flex-col items-start justify-start gap-2.5">
+          <label for="logo" class="text-base text-pos_bla font-medium">Logo (optional)</label>
+          <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp"
+            class="w-full text-sm text-pos_bla px-3 py-2.5 rounded-lg border-2 border-pos_bla/45">
+          <span class="text-xs text-pos_pdg">No logo? We'll show your business's first letter instead.</span>
         </div>
 
         <div class="w-full flex flex-col items-start gap-0.5">

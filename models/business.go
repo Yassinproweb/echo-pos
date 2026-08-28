@@ -70,6 +70,7 @@ type Business struct {
 	BusinessName        string
 	RestaurantName      string
 	Location            string
+	Logo                string // "" = no logo uploaded, show Initial() instead
 	AdminPasswordHash   string
 	AdminPasswordSalt   string
 	CashierPasswordHash string
@@ -95,6 +96,7 @@ func GetBusiness() (*Business, error) {
 			business_name,
 			restaurant_name,
 			location,
+			logo,
 			admin_password_hash,
 			admin_password_salt,
 			cashier_password_hash,
@@ -105,6 +107,7 @@ func GetBusiness() (*Business, error) {
 		&b.BusinessName,
 		&b.RestaurantName,
 		&b.Location,
+		&b.Logo,
 		&b.AdminPasswordHash,
 		&b.AdminPasswordSalt,
 		&b.CashierPasswordHash,
@@ -124,7 +127,7 @@ func GetBusiness() (*Business, error) {
 // RegisterBusiness creates the single business record. It fails if a
 // business has already been registered — only one business/restaurant can
 // be registered per installation.
-func RegisterBusiness(businessName, restaurantName, location, adminPassword, cashierPassword string) error {
+func RegisterBusiness(businessName, restaurantName, location, logoPath, adminPassword, cashierPassword string) error {
 	if BusinessExists() {
 		return fmt.Errorf("a business is already registered")
 	}
@@ -157,16 +160,18 @@ func RegisterBusiness(businessName, restaurantName, location, adminPassword, cas
 			business_name,
 			restaurant_name,
 			location,
+			logo,
 			admin_password_hash,
 			admin_password_salt,
 			cashier_password_hash,
 			cashier_password_salt
 		)
-		VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
 	`,
 		businessName,
 		restaurantName,
 		location,
+		logoPath,
 		adminHash,
 		adminSalt,
 		cashierHash,
@@ -194,6 +199,19 @@ func UpdateBusinessDetails(businessName, restaurantName, location string) error 
 			updated_at = CURRENT_TIMESTAMP
 		WHERE id = 1
 	`, businessName, restaurantName, location)
+
+	return err
+}
+
+// UpdateBusinessLogo sets or clears (pass "") the business's logo image
+// path — separate from UpdateBusinessDetails so a details-only save never
+// touches it.
+func UpdateBusinessLogo(logoPath string) error {
+	_, err := db.DB.Exec(`
+		UPDATE business
+		SET logo = ?, updated_at = CURRENT_TIMESTAMP
+		WHERE id = 1
+	`, logoPath)
 
 	return err
 }
@@ -336,13 +354,21 @@ func (b Business) Initial() string {
 	return strings.ToUpper(string([]rune(name)[0]))
 }
 
-// Business returns the registered business's details for display on the
-// receipt header, falling back to a sane placeholder if the business
-// record can't be read (e.g. a fresh, not-yet-registered install).
-func (o Order) Business() Business {
+// BusinessOrDefault returns the registered business's details, falling back
+// to a sane placeholder if the business record can't be read (e.g. a fresh,
+// not-yet-registered install). Used anywhere the business needs to be shown
+// (header logo, receipts) without threading it through every route.
+func BusinessOrDefault() Business {
 	b, err := GetBusiness()
 	if err != nil || b == nil {
 		return Business{BusinessName: "Point Of Sale"}
 	}
 	return *b
+}
+
+// Business returns the registered business's details for display on the
+// receipt header, falling back to a sane placeholder if the business
+// record can't be read (e.g. a fresh, not-yet-registered install).
+func (o Order) Business() Business {
+	return BusinessOrDefault()
 }

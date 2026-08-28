@@ -32,7 +32,8 @@
         {{ end }}
       </div>
 
-      <form class="w-[55%] flex flex-col items-start justify-center gap-5" method="POST" action="/pos/admin">
+      <form class="w-[55%] flex flex-col items-start justify-center gap-5" method="POST" action="/pos/admin"
+        enctype="multipart/form-data">
         <h2 class="text-2xl text-pos_bla font-bold">Business Details</h2>
 
         <div class="w-full grid grid-cols-2 gap-5">
@@ -54,6 +55,26 @@
           <input type="text" id="location" name="location" value="{{ .Business.Location }}"
             class="w-full text-base text-pos_bla font-medium px-3 py-2.5 rounded-lg border-2 border-pos_bla/45"
             required>
+        </div>
+
+        <div class="w-full flex flex-col items-start justify-start gap-2.5">
+          <label for="logo" class="text-base text-pos_bla font-medium">Logo</label>
+          <div class="w-full flex items-center gap-3">
+            {{ if .Business.Logo }}
+            <img src="{{ .Business.Logo }}" alt="" class="size-12 rounded-lg object-cover border border-pos_bla/15">
+            {{ else }}
+            <span
+              class="size-12 flex items-center justify-center rounded-lg bg-pos_col text-pos_whi text-lg font-black">{{
+              .Business.Initial }}</span>
+            {{ end }}
+            <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp"
+              class="flex-1 text-sm text-pos_bla px-3 py-2.5 rounded-lg border-2 border-pos_bla/45">
+          </div>
+          {{ if .Business.Logo }}
+          <label class="flex items-center gap-2 text-sm text-pos_bla">
+            <input type="checkbox" name="remove_logo"> Remove current logo
+          </label>
+          {{ end }}
         </div>
 
         <div class="w-full flex flex-col items-start gap-0.5">

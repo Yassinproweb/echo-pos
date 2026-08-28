@@ -100,6 +100,14 @@ func migrateSchema() {
 		}
 	}
 
+	// business.logo — the business's uploaded logo, shown in the header in
+	// place of the storefront icon (falls back to a one-letter initial).
+	if !columnExists("business", "logo") {
+		if _, err := DB.Exec(`ALTER TABLE business ADD COLUMN logo TEXT NOT NULL DEFAULT ''`); err != nil {
+			log.Println("migration error (business.logo):", err)
+		}
+	}
+
 	// auto_assign_table_to_dinein — dropped. It blindly grabbed whichever
 	// table SQLite happened to return first for *any* DineIn order,
 	// ignoring party size, and unconditionally overwrote orders.destination
@@ -284,6 +292,7 @@ func createTables() {
 		business_name TEXT NOT NULL,
 		restaurant_name TEXT NOT NULL,
 		location TEXT NOT NULL,
+		logo TEXT NOT NULL DEFAULT '', -- public path under /assets/uploads, '' = none (show initial)
 
 		admin_password_hash TEXT NOT NULL,
 		admin_password_salt TEXT NOT NULL,

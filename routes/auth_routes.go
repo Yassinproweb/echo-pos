@@ -48,10 +48,16 @@ func RegisterBusinessRoute(c *echo.Context) error {
 		return renderRegisterError(c, "Cashier password and confirmation do not match.")
 	}
 
-	err := models.RegisterBusiness(
+	logoPath, err := saveUploadedImage(c, "logo")
+	if err != nil {
+		return renderRegisterError(c, "Could not save the uploaded logo. Please try again.")
+	}
+
+	err = models.RegisterBusiness(
 		req.BusinessName,
 		req.RestaurantName,
 		req.Location,
+		logoPath,
 		req.AdminPassword,
 		req.CashierPassword,
 	)
@@ -176,6 +182,7 @@ type UpdateBusinessRequest struct {
 	BusinessName           string `form:"business_name"`
 	RestaurantName         string `form:"restaurant_name"`
 	Location               string `form:"location"`
+	RemoveLogo             string `form:"remove_logo"` // "on" if the checkbox was ticked
 	AdminPassword          string `form:"admin_password"`
 	AdminPasswordConfirm   string `form:"admin_password_confirm"`
 	CashierPassword        string `form:"cashier_password"`
@@ -206,6 +213,20 @@ func UpdateBusinessRoute(c *echo.Context) error {
 
 	if err := models.UpdateBusinessDetails(req.BusinessName, req.RestaurantName, req.Location); err != nil {
 		return renderAdminMessage(c, err.Error(), "")
+	}
+
+	// A newly uploaded logo wins; otherwise, an explicit "remove" clears
+	// it; otherwise the existing logo is left alone.
+	if newLogoPath, err := saveUploadedImage(c, "logo"); err != nil {
+		return renderAdminMessage(c, "Could not save the uploaded logo. Please try again.", "")
+	} else if newLogoPath != "" {
+		if err := models.UpdateBusinessLogo(newLogoPath); err != nil {
+			return renderAdminMessage(c, err.Error(), "")
+		}
+	} else if req.RemoveLogo == "on" {
+		if err := models.UpdateBusinessLogo(""); err != nil {
+			return renderAdminMessage(c, err.Error(), "")
+		}
 	}
 
 	if req.AdminPassword != "" || req.AdminPasswordConfirm != "" {
