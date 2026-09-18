@@ -38,6 +38,7 @@
               class="w-full text-base text-pos_bla font-medium px-3 py-2.5 rounded-lg border-2 border-pos_bla/45"
               placeholder="e.g. Oasis Group Ltd" required>
           </div>
+
           <div class="w-full flex flex-col items-start justify-start gap-2.5">
             <label for="restaurant_name" class="text-base text-pos_bla font-medium">Restaurant name</label>
             <input type="text" id="restaurant_name" name="restaurant_name"
@@ -46,18 +47,20 @@
           </div>
         </div>
 
-        <div class="w-full flex flex-col items-start justify-start gap-2.5">
-          <label for="location" class="text-base text-pos_bla font-medium">Location</label>
-          <input type="text" id="location" name="location"
-            class="w-full text-base text-pos_bla font-medium px-3 py-2.5 rounded-lg border-2 border-pos_bla/45"
-            placeholder="e.g. Nakasozi, Buddo" required>
-        </div>
+        <div class="w-full grid grid-cols-2 gap-5">
+          <div class="w-full flex flex-col items-start justify-start gap-2.5">
+            <label for="location" class="text-base text-pos_bla font-medium">Location</label>
+            <input type="text" id="location" name="location"
+              class="w-full text-base text-pos_bla font-medium px-3 py-2.5 rounded-lg border-2 border-pos_bla/45"
+              placeholder="e.g. Nakasozi, Buddo" required>
+          </div>
 
-        <div class="w-full flex flex-col items-start justify-start gap-2.5">
-          <label for="logo" class="text-base text-pos_bla font-medium">Logo (optional)</label>
-          <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp"
-            class="w-full text-sm text-pos_bla px-3 py-2.5 rounded-lg border-2 border-pos_bla/45">
-          <span class="text-xs text-pos_pdg">No logo? We'll show your business's first letter instead.</span>
+          <div class="w-full flex flex-col items-start justify-start gap-2.5">
+            <label for="logo" class="text-base text-pos_bla font-medium">Logo (optional)</label>
+            <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp"
+              class="w-full text-sm text-pos_bla px-3 py-2.5 rounded-lg border-2 border-pos_bla/45">
+            <span class="text-xs text-pos_pdg">No logo? We'll show your business's first letter instead.</span>
+          </div>
         </div>
 
         <div class="w-full flex flex-col items-start gap-0.5">
