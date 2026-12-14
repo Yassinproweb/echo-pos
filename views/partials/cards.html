@@ -53,19 +53,19 @@
       {{if eq .Type "DineIn"}}
       {{if .Destination}}
       <div class="flex items-center gap-1.5 text-pos_pdg text-xs">
-        <i class="hgi hgi-stroke hgi-dining-table text-2xl leading-none"></i>
+        <i class="hgi hgi-stroke hgi-dining-table text-xl font-normal leading-none"></i>
         <span>{{ .Destination }}</span>
       </div>
       {{end}}
       {{else if eq .Type "Takeaway"}}
       <div class="flex items-center gap-1.5 text-pos_pdg text-xs">
-        <i class="hgi hgi-stroke hgi-packaging text-2xl leading-none"></i>
+        <i class="hgi hgi-stroke hgi-packaging text-xl font-normal leading-none"></i>
         <span>Takeaway</span>
       </div>
       {{else}}
       {{if .Destination}}
       <div class="flex items-center gap-1.5 text-pos_pdg text-xs">
-        <i class="hgi hgi-stroke hgi-scooter-02 text-2xl leading-none"></i>
+        <i class="hgi hgi-stroke hgi-scooter-02 text-xl font-normal leading-none"></i>
         <span>{{ .Destination }}</span>
       </div>
       {{end}}
@@ -367,11 +367,11 @@
     <div class="w-full flex items-start justify-between gap-2 text-xs">
       <div class="flex-1 flex flex-col items-start min-w-0">
         <span class="font-bold truncate w-full">{{ .PdtName }}</span>
-        <span class="text-[10px] text-pos_bla/55">Ugx {{ .UnitPrice }}</span>
+        <span class="text-[10px] text-pos_bla/55">Ugx&nbsp;{{ .UnitPrice }}</span>
       </div>
       <div class="flex items-center gap-2.5 shrink-0">
         <span class="w-5 text-center">{{ .Quantity }}</span>
-        <span class="w-14 text-end font-bold">Ugx {{ .LineTotal }}</span>
+        <span class="w-14 text-end font-bold">Ugx&nbsp;{{ .LineTotal }}</span>
       </div>
     </div>
     {{ end }}
@@ -382,7 +382,7 @@
   <!-- Total — no service charge or tax added on top of item prices. -->
   <div class="w-full flex items-center justify-between text-lg font-black">
     <span>Total</span>
-    <span>Ugx {{ .Cost }}</span>
+    <span>Ugx&nbsp;{{ .Cost }}</span>
   </div>
 
   {{ if .PaymentMethod.Valid }}
@@ -393,20 +393,21 @@
         .PaymentMethod.String "mm" }}hgi-simcard-02{{ else }}hgi-money-03{{ end }} text-base shrink-0"></i>
       <div class="flex-1 flex flex-col items-start min-w-0">
         <span class="text-xs font-bold">{{ .PaymentMethodLabel }}</span>
-        <span class="text-[10px] text-pos_bla/55">Ugx {{ .AmountTendered }} tendered</span>
+        <span class="text-[10px] text-pos_bla/55">Ugx&nbsp;{{ .AmountTendered }} tendered</span>
       </div>
     </div>
     {{ if .IsMobileMoneyPayment }}
     <span class="text-[10px] text-pos_bla/60">Sent to Airtel/MTN Mobile Money 0748 592 974</span>
     {{ end }}
     {{ if gt .ChangeDue 0 }}
-    <span class="text-[10px] text-pos_bla/60">Change due: Ugx {{ .ChangeDue }}</span>
+    <span class="text-[10px] text-pos_bla/60">Change due: Ugx&nbsp;{{ .ChangeDue }}</span>
     {{ end }}
   </div>
   {{ end }}
 
   <div class="w-full border-t border-dashed border-pos_bla/25"></div>
-  <div class="w-full text-center text-[10px] uppercase tracking-wide text-pos_bla/55 pb-1">
+  <div
+    class="w-full flex items-center justify-center text-center text-[10px] uppercase tracking-wide text-pos_bla/55 pb-1">
     Thank you for your order
   </div>
 </div>
